@@ -1,0 +1,25 @@
+import { expect, mock, test } from 'claude-code/testing'
+
+test('marks while any turn runs, keeps it fresh, clears after the last', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.env(on, { HOME: '/home/x' })
+  const files = new Map<string, number>()
+  on('fs.write', (_, e: any) => { files.set(e.path, (files.get(e.path) ?? 0) + 1); return { value: undefined } as never })
+  on('fs.remove', (_, e: any) => { files.delete(e.path); return { value: undefined } as never })
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+  const start = (turnId: string) => $.turn.start({ text: '', turnId } as never)
+  const complete = (turnId: string, reason = 'answer') => $.turn.complete({ turnId, reason, text: '' } as never)
+
+  await start('a')
+  expect([...files.keys()]).toEqual(['/home/x/Library/Application Support/Pixel Bat/working/a'])
+  await clock.advance(9000)
+  expect([...files.values()][0]).toBe(4)
+  await start('b')
+  await complete('a', 'aborted')
+  expect(files.size).toBe(1)
+  await complete('b')
+  expect(files.size).toBe(0)
+  await clock.advance(9000)
+  expect(files.size).toBe(0)
+})

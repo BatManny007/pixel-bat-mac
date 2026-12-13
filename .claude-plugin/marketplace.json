@@ -1,0 +1,5 @@
+{
+  "name": "pixel-bat-mac",
+  "owner": { "name": "BatManny007" },
+  "plugins": [{ "name": "pixel-bat-signal", "source": "./claude-signal" }]
+}

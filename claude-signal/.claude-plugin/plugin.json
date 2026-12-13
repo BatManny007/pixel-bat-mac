@@ -1,0 +1,9 @@
+{
+  "name": "pixel-bat-signal",
+  "version": "0.1.0",
+  "description": "Tells the Pixel Bat Mac app when Claude is working, so the bat on the desktop flaps",
+  "author": {
+    "name": "BatManny007"
+  },
+  "license": "MIT"
+}
